@@ -5,6 +5,7 @@ import liff from '@line/liff';
 import { Loader2, AlertCircle, X, Mail } from 'lucide-react';
 import { useLiff } from '@/hooks/useLiff';
 import { validateRegistrationForm, ValidationErrors } from '@/lib/validation';
+import { REGISTER_ERROR_MESSAGES, toThaiRegisterError } from '@/lib/errorMessages';
 
 export default function RegisterForm() {
   const { isLiffLoading, liffError } = useLiff();
@@ -77,9 +78,7 @@ export default function RegisterForm() {
         }
       }
 
-      setApiError(
-        'Unable to retrieve LINE access token. Please ensure you are logged into LINE.'
-      );
+      setApiError(REGISTER_ERROR_MESSAGES.noAccessToken);
       return;
     }
 
@@ -108,26 +107,20 @@ export default function RegisterForm() {
         });
         setIsSuccess(true);
       } else {
-        // Error handling (400 / 500)
-        let errorDetail = 'Registration failed. Please try again.';
+        // Error handling (400 / 500): backend sends English, show Thai
+        let backendError: unknown;
         try {
           const resData = await res.json();
-          if (resData && typeof resData.error === 'string') {
-            errorDetail = resData.error;
-          } else if (resData && typeof resData.message === 'string') {
-            errorDetail = resData.message;
-          }
+          backendError = resData?.error;
         } catch {
-          errorDetail = `Server error (${res.status}). Please try again.`;
+          // Non-JSON body (e.g. proxy error page): fall back to status-based message
         }
-
-        setApiError(errorDetail);
+        console.error('Registration failed:', res.status, backendError);
+        setApiError(toThaiRegisterError(res.status, backendError));
       }
     } catch (err: unknown) {
       console.error('Registration API error:', err);
-      const networkMsg =
-        err instanceof Error ? err.message : 'Network error. Please try again.';
-      setApiError(networkMsg);
+      setApiError(REGISTER_ERROR_MESSAGES.network);
     } finally {
       setIsLoading(false);
     }
@@ -232,7 +225,7 @@ export default function RegisterForm() {
             className="w-full mb-5 text-red-700 text-xs flex items-start gap-2 text-left"
           >
             <div className="flex-1">
-              <p className="font-semibold">Error</p>
+              <p className="font-semibold">เกิดข้อผิดพลาด</p>
               <p className="mt-0.5">{apiError}</p>
             </div>
           </div>
