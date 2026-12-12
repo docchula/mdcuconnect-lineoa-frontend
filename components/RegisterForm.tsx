@@ -87,11 +87,9 @@ export default function RegisterForm() {
     setIsLoading(true);
 
     try {
-      const backendUrl = (
-        process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:8000'
-      ).replace(/\/$/, '');
-
-      const res = await fetch(`${backendUrl}/api/profile/register`, {
+      // Same-origin relative path: Traefik routes /api to the backend in
+      // production; next.config.ts rewrites it to the local backend in dev.
+      const res = await fetch('/api/profile/register', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
