@@ -6,6 +6,9 @@ const devBackendUrl = (process.env.DEV_BACKEND_URL || "http://localhost:8000").r
 const isDev = process.env.NODE_ENV !== "production";
 
 const nextConfig: NextConfig = {
+  // Minimal self-contained server (.next/standalone/server.js) for the Docker image
+  output: "standalone",
+
   // Allow dev tunnels (Cloudflare quick tunnel / ngrok) to load dev assets for LIFF testing
   allowedDevOrigins: ["*.trycloudflare.com", "*.ngrok-free.dev"],
 

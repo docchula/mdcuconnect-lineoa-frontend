@@ -1,0 +1,48 @@
+# Production stack for the faculty server (Portainer + Podman + Traefik).
+# Environment variables are set in Portainer and saved as stack.env.
+#
+# Same domain as the backend: the backend router (priority 100) takes
+# /api, /webhook, /admin and /static; this router (priority 1) takes everything else.
+#
+# No `networks:` / `ports:` on purpose: Podman attaches the stack to Traefik,
+# and all traffic comes in through Traefik on the internal port below.
+
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        # Inlined into the client bundle at build time (see Dockerfile).
+        # Set NEXT_PUBLIC_LIFF_ID in the Portainer stack environment.
+        NEXT_PUBLIC_LIFF_ID: ${NEXT_PUBLIC_LIFF_ID}
+    image: mdcuconnect-frontend
+    pull_policy: build
+    container_name: mdcuconnect_frontend
+    restart: unless-stopped
+    env_file:
+      - stack.env
+    labels:
+      - "traefik.enable=true"
+
+      # HTTP -> HTTPS redirect
+      - "traefik.http.routers.mdcuconnect-frontend-http.rule=Host(`mdcuconnect.docchula.com`)"
+      - "traefik.http.routers.mdcuconnect-frontend-http.priority=1"
+      - "traefik.http.routers.mdcuconnect-frontend-http.entrypoints=web"
+      - "traefik.http.middlewares.mdcuconnect-frontend-redirect.redirectscheme.scheme=https"
+      - "traefik.http.middlewares.mdcuconnect-frontend-redirect.redirectscheme.permanent=true"
+      - "traefik.http.routers.mdcuconnect-frontend-http.middlewares=mdcuconnect-frontend-redirect"
+      - "traefik.http.routers.mdcuconnect-frontend-http.service=mdcuconnect-frontend"
+
+      # HTTPS
+      - "traefik.http.routers.mdcuconnect-frontend-https.rule=Host(`mdcuconnect.docchula.com`)"
+      - "traefik.http.routers.mdcuconnect-frontend-https.priority=1"
+      - "traefik.http.routers.mdcuconnect-frontend-https.entrypoints=websecure"
+      - "traefik.http.routers.mdcuconnect-frontend-https.tls.certresolver=leresolver"
+      - "traefik.http.routers.mdcuconnect-frontend-https.service=mdcuconnect-frontend"
+      - "traefik.http.services.mdcuconnect-frontend.loadbalancer.server.port=3000"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256M
