@@ -1,0 +1,18 @@
+node_modules
+.next
+out
+build
+coverage
+.git
+.github
+.vscode
+.claude
+tests
+Dockerfile
+docker-compose*.yml
+.dockerignore
+*.md
+
+# Secrets / env files must never enter the image
+.env*
+stack.env

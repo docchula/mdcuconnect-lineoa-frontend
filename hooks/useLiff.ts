@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useRef, useCallback } from 'react';
 import liff from '@line/liff';
+import { REGISTER_ERROR_MESSAGES } from '@/lib/errorMessages';
 
 export interface UseLiffReturn {
   isLiffReady: boolean;
@@ -58,9 +59,7 @@ export function useLiff(): UseLiffReturn {
         setIsLiffReady(true);
       } catch (err: unknown) {
         console.error('LIFF initialization failed:', err);
-        const message =
-          err instanceof Error ? err.message : 'LIFF initialization failed';
-        setLiffError(message);
+        setLiffError(REGISTER_ERROR_MESSAGES.liffInitFailed);
       } finally {
         setIsLiffLoading(false);
       }
