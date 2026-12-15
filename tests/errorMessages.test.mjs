@@ -10,7 +10,14 @@ describe('toThaiRegisterError', () => {
     [400, 'Invalid LINE access token.', REGISTER_ERROR_MESSAGES.invalidLineToken],
     [400, 'Could not retrieve user ID from LINE.', REGISTER_ERROR_MESSAGES.invalidLineToken],
     [500, 'Failed to connect to LINE service.', REGISTER_ERROR_MESSAGES.lineUnavailable],
+    [409, 'Student ID or email is already registered with another LINE account.', REGISTER_ERROR_MESSAGES.alreadyRegistered],
+    [429, 'Too many registration attempts. Please try again later.', REGISTER_ERROR_MESSAGES.tooManyAttempts],
   ];
+
+  test('409 / 429 with unknown wording still map by status', () => {
+    assert.strictEqual(toThaiRegisterError(409, 'Conflict'), REGISTER_ERROR_MESSAGES.alreadyRegistered);
+    assert.strictEqual(toThaiRegisterError(429), REGISTER_ERROR_MESSAGES.tooManyAttempts);
+  });
 
   for (const [status, backendError, expected] of cases) {
     test(`maps "${backendError}"`, () => {

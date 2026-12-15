@@ -13,6 +13,8 @@ export const REGISTER_ERROR_MESSAGES = {
   invalidEmail: 'อีเมลต้องลงท้ายด้วย @docchula.com เท่านั้น',
   invalidLineToken: 'เซสชัน LINE หมดอายุหรือไม่ถูกต้อง กรุณาปิดแล้วเปิดหน้านี้ใหม่อีกครั้ง',
   lineUnavailable: 'ไม่สามารถเชื่อมต่อกับ LINE ได้ในขณะนี้ กรุณาลองใหม่ภายหลัง',
+  alreadyRegistered: 'รหัสนิสิตหรืออีเมลนี้ลงทะเบียนกับบัญชี LINE อื่นแล้ว',
+  tooManyAttempts: 'ลงทะเบียนบ่อยเกินไป กรุณาลองใหม่ในอีก 1 ชั่วโมง',
   badRequest: 'ข้อมูลไม่ถูกต้อง กรุณาตรวจสอบแล้วลองใหม่อีกครั้ง',
   serverError: 'ระบบขัดข้องชั่วคราว กรุณาลองใหม่ภายหลัง',
   network: 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง',
@@ -28,6 +30,9 @@ const BACKEND_ERROR_MAP: Record<string, string> = {
   'Invalid LINE access token.': REGISTER_ERROR_MESSAGES.invalidLineToken,
   'Could not retrieve user ID from LINE.': REGISTER_ERROR_MESSAGES.invalidLineToken,
   'Failed to connect to LINE service.': REGISTER_ERROR_MESSAGES.lineUnavailable,
+  'Student ID or email is already registered with another LINE account.':
+    REGISTER_ERROR_MESSAGES.alreadyRegistered,
+  'Too many registration attempts. Please try again later.': REGISTER_ERROR_MESSAGES.tooManyAttempts,
 };
 
 /**
@@ -41,6 +46,9 @@ export function toThaiRegisterError(status: number, backendError?: unknown): str
     if (mapped) return mapped;
   }
 
+  // Status-based fallback in case the backend wording changes
+  if (status === 409) return REGISTER_ERROR_MESSAGES.alreadyRegistered;
+  if (status === 429) return REGISTER_ERROR_MESSAGES.tooManyAttempts;
   if (status >= 500) return REGISTER_ERROR_MESSAGES.serverError;
   if (status >= 400) return REGISTER_ERROR_MESSAGES.badRequest;
   return REGISTER_ERROR_MESSAGES.unknown;

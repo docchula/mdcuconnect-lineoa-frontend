@@ -6,6 +6,7 @@ import { Loader2, X, Mail } from 'lucide-react';
 import { useLiff } from '@/hooks/useLiff';
 import { validateRegistrationForm, ValidationErrors } from '@/lib/validation';
 import { REGISTER_ERROR_MESSAGES, toThaiRegisterError } from '@/lib/errorMessages';
+import { sendRegisteredMessageAndClose } from '@/lib/liffChat';
 
 export default function RegisterForm() {
   const { isLiffLoading, liffError } = useLiff();
@@ -106,7 +107,12 @@ export default function RegisterForm() {
           email: fullEmail.trim(),
         });
         setIsSuccess(true);
+        // Post a message into the OA chat so the bot replies (no push quota),
+        // then close the LIFF. If that is not possible (outside the LINE app,
+        // scope not granted), the success screen above stays as the fallback.
+        await sendRegisteredMessageAndClose(liff);
       } else {
+        // Errors: never send a chat message, show the error in the LIFF page
         // Error handling (400 / 500): backend sends English, show Thai
         let backendError: unknown;
         try {
@@ -159,13 +165,14 @@ export default function RegisterForm() {
           {/* Description below heading */}
           <div className="text-zinc-600 text-xs leading-relaxed space-y-1 mb-4 max-w-[320px] text-left">
             <p>
-              ขณะนี้ได้ส่งลิงก์ยืนยันตัวตนไปยังอีเมล{' '}
+              ส่งอีเมลยืนยันไปที่{' '}
               <span className="font-semibold text-black break-all">
                 {displayEmail}
-              </span>
+              </span>{' '}
+              แล้ว
             </p>
             <p>
-              กรุณาตรวจสอบกล่องข้อความ หรือกล่องข้อความขยะ (Spam/Junk) เพื่อทำการยืนยันตัวตน
+              กรุณากดลิงก์ในอีเมลภายใน 24 ชั่วโมง
             </p>
             <p className="mt-4">
               หากพบปัญหาการยืนยันตัวตน กรุณาติดต่อ: <br></br> <a href="mailto:itdivision@docchula.com">itdivision@docchula.com</a>
