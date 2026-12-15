@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import liff from '@line/liff';
-import { Loader2, AlertCircle, X, Mail } from 'lucide-react';
+import { Loader2, X, Mail } from 'lucide-react';
 import { useLiff } from '@/hooks/useLiff';
 import { validateRegistrationForm, ValidationErrors } from '@/lib/validation';
 import { REGISTER_ERROR_MESSAGES, toThaiRegisterError } from '@/lib/errorMessages';
@@ -147,7 +147,7 @@ export default function RegisterForm() {
 
         <div className="p-8 flex flex-col items-center">
           {/* Centered Envelope Icon */}
-          <div className="lex items-center justify-center mb-5 text-black">
+          <div className="flex items-center justify-center mb-5 text-black">
             <Mail className="w-20 h-20 stroke-[1.5]" />
           </div>
 
